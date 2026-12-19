@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f7f6f2">
+<title>ディノグランプリ｜参加人数カウンター</title>
+<style>
+:root{color-scheme:light;--paper:#f7f6f2;--ink:#242922;--sub:#626861;--line:#dedfd7;--orange:#e75e19;--green:#234f40;--white:#fff;--soft:#eaf1ea}
+*{box-sizing:border-box}html{background:var(--paper)}body{margin:0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;font-variant-numeric:tabular-nums;line-height:1.45}
+button,input{font:inherit}button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible,input:focus-visible{outline:3px solid #246fb7;outline-offset:3px}button:disabled{opacity:.48;cursor:not-allowed}button:active:not(:disabled){transform:scale(.97)}
+main{max-width:1100px;margin:auto;padding:clamp(12px,2.5vw,30px);padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--green);margin:0 0 3px}.brand span{display:inline-block;width:8px;height:8px;background:var(--orange);border-radius:50%;margin-right:7px}
+h1{font-size:clamp(20px,3.1vw,29px);margin:0;line-height:1.25}h2{font-size:16px;margin:0}p{margin:0}
+.datebox{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:5px}
+.datebox button{background:transparent;border:none;border-radius:8px;min-height:43px;min-width:42px;font-weight:800;color:var(--green)}.datebox input{min-width:0;width:136px;border:0;color:var(--ink);font-weight:700;background:white;padding:6px 2px;text-align:center}
+.datecaption{font-size:12px;color:var(--sub);text-align:right;margin-top:4px}
+.summary{background:var(--green);border-radius:21px;padding:17px 20px;color:white;box-shadow:0 4px 12px #234f4014}
+.summary-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.summary-head h2{font-size:16px}.summary-head span{font-size:12px;color:#d4e6d9}
+.metric-grid{display:grid;grid-template-columns:repeat(3,1fr)}.metric{min-width:0;padding:3px clamp(8px,2vw,18px);border-left:1px solid #ffffff35}.metric:first-child{border-left:none;padding-left:0}.metric:last-child{padding-right:0}
+.metric-label{font-size:clamp(11px,1.7vw,15px);font-weight:700;color:#e3efe6;white-space:nowrap}
+.metric-val{font-size:clamp(36px,7vw,72px);font-weight:850;line-height:1.15;letter-spacing:-.05em;white-space:nowrap}.unit{font-size:clamp(12px,2vw,18px);font-weight:600;letter-spacing:0;margin-left:3px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #ffffff35}
+.split div{font-size:clamp(11px,1.6vw,14px);color:#e3efe6;display:flex;gap:5px;flex-wrap:wrap}.split strong{color:white}.split strong:first-child{min-width:30px}
+.controls{background:white;margin-top:15px;border:1px solid var(--line);border-radius:21px;padding:16px 20px}
+.control-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}.control-head p{font-size:12px;color:var(--sub);margin-top:3px}
+.segments{display:flex;border:1px solid #d8dad2;border-radius:12px;background:#f1f2ee;padding:4px;gap:4px}.segments button{border:0;background:transparent;padding:9px 15px;min-height:42px;min-width:76px;border-radius:8px;font-weight:800;color:var(--sub)}.segments button[aria-pressed=true]{background:var(--green);color:white}
+.buttons{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+.race{border:0;border-radius:14px;background:var(--orange);color:#fff;min-height:116px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 3px 0 #b8450c;font-weight:800;position:relative}.race .number{font-size:clamp(39px,6vw,59px);line-height:1.05;letter-spacing:-.05em}.race .number small{font-size:17px;letter-spacing:0;margin-left:3px}.race .note{font-size:12px;color:#fff8ed;font-weight:650}.race:active{box-shadow:none;transform:translateY(3px)}
+.feedback{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}.feedback p{font-size:13px;color:var(--sub);min-height:20px}.feedback p.ok{color:#245e42;font-weight:700}.secondary{color:var(--ink);background:#fff;border:1px solid var(--line);padding:10px 14px;border-radius:10px;min-height:44px;font-weight:700;white-space:nowrap}.secondary.undo{color:#8a411c}.secondary:hover:not(:disabled){background:#f4f3ee}
+.detail{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px}.panel-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;gap:8px}.panel-title small{font-size:12px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:right}th,td{padding:8px 3px;border-bottom:1px solid #eeefe9;white-space:nowrap}th{color:var(--sub);font-size:11px;font-weight:600}th:first-child,td:first-child{text-align:left}tbody tr:last-child td{border:0}tbody td{font-weight:750}
+.history{list-style:none;margin:0;padding:0;font-size:13px}.history li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid #eeefe9}.history li:last-child{border:0}.history .muted{color:var(--sub);font-size:12px}.empty{color:var(--sub);font-size:13px;padding:10px 0}
+footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px}.storage{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px}.storage::before{content:"";width:8px;height:8px;border-radius:50%;background:#498454}.storage.error{color:#a02715}.storage.error::before{background:#a02715}.footerbuttons{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:11px;color:var(--sub);margin-top:8px}
+dialog{border:1px solid var(--line);border-radius:20px;padding:20px;width:min(850px,95vw);max-height:90vh;color:var(--ink);background:#fff;box-shadow:0 16px 60px #18282035}dialog::backdrop{background:#172b20a0}.report-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.report-head h2{font-size:20px}.report-range{display:flex;align-items:end;gap:10px;flex-wrap:wrap;margin-bottom:14px}.report-range label{display:flex;flex-direction:column;color:var(--sub);font-size:12px;gap:4px}.report-range input{border:1px solid var(--line);background:white;border-radius:8px;padding:9px;font-size:14px;color:var(--ink);min-height:44px}.report-scroll{overflow:auto;max-height:50vh;border:1px solid var(--line);border-radius:10px}.report-scroll table{min-width:700px}.report-scroll th,.report-scroll td{padding:9px 8px}.report-scroll th{background:#f1f2ee}.report-scroll tfoot td{position:sticky;bottom:0;background:#e4eee7;border-top:2px solid var(--green);font-weight:800}.report-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}.primary{background:var(--green);color:white;border:0;padding:12px 16px;border-radius:10px;font-weight:800;min-height:44px}.report-note{font-size:12px;color:var(--sub)}.report-scroll tr.unrecorded td{color:#777;font-weight:400}
+@media(max-width:740px){.buttons{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.race{min-height:98px}.control-head{margin-bottom:10px}.controls{padding:14px}.summary{padding:15px}.detail{grid-template-columns:1fr}.metric-val{font-size:clamp(30px,8vw,55px)}}
+@media(max-width:380px){main{padding:10px}.summary{padding:13px}.metric{padding:3px 5px}.metric-label{font-size:10px}.race .note{font-size:11px}.secondary{padding:8px 10px}.feedback{align-items:flex-start}.split{gap:6px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><p class="brand"><span></span>HAKODATE MIRAI</p><h1>ディノグランプリ 参加人数カウンター</h1></div>
+<div><div class="datebox"><button id="prev" aria-label="前の日">‹</button><input type="date" id="date" aria-label="集計日"><button id="next" aria-label="次の日">›</button><button id="today">今日</button></div><div class="datecaption" id="datecaption"></div></div>
+</header>
+<section class="summary" aria-label="日別集計">
+<div class="summary-head"><h2 id="summarytitle">本日の集計</h2><span>午前・午後 合計</span></div>
+<div class="metric-grid">
+<div class="metric"><p class="metric-label">総体験人数</p><div class="metric-val"><span id="totalpeople">0</span><span class="unit">人</span></div></div>
+<div class="metric"><p class="metric-label">総レース数</p><div class="metric-val"><span id="totalraces">0</span><span class="unit">回</span></div></div>
+<div class="metric"><p class="metric-label">入賞者数</p><div class="metric-val"><span id="totalprizes">0</span><span class="unit">人</span></div></div>
+</div>
+<div class="split">
+<div><strong>午前</strong><span id="amquick">0 人 / 0 回 / 入賞 0 人</span></div>
+<div><strong>午後</strong><span id="pmquick">0 人 / 0 回 / 入賞 0 人</span></div>
+</div>
+</section>
+<section class="controls">
+<div class="control-head"><div><h2>レースに参加したお客様の人数をタップ</h2><p>CPは含めず、実際に体験した人数を選択</p></div>
+<div class="segments" aria-label="記録時間帯"><button id="am" aria-pressed="true">午前</button><button id="pm" aria-pressed="false">午後</button></div></div>
+<div class="buttons" id="buttons"></div>
+<div class="feedback"><p id="feedback" role="status" aria-live="polite">人数を選ぶと1レース分を記録します。</p><button id="undo" class="secondary undo" disabled>↶ 直前の記録を取消</button></div>
+</section>
+<div class="detail">
+<section class="panel"><div class="panel-title"><h2>人数別レース数</h2><small>単位：回</small></div>
+<table><thead><tr><th>参加人数</th><th>午前</th><th>午後</th><th>合計</th></tr></thead><tbody id="detailRows"></tbody></table></section>
+<section class="panel"><div class="panel-title"><h2>直近の記録</h2><small>新しい順・最大5件</small></div><ul class="history" id="history"></ul></section>
+</div>
+<footer><div id="storage" class="storage">この端末に自動保存（通信不要）</div><div class="footerbuttons"><button id="reportOpen" class="primary">期間集計・CSV出力</button></div></footer>
+<p class="hint">同じお客様が再度参加した場合も、体験回数として計上します。記録はブラウザ・端末ごとに保存されます。</p>
+</main>
+<dialog id="report" aria-labelledby="reportTitle">
+<div class="report-head"><h2 id="reportTitle">期間集計</h2><button id="reportClose" class="secondary">閉じる</button></div>
+<div class="report-range"><label>開始日<input id="reportStart" type="date" value="2026-12-26"></label><label>終了日<input id="reportEnd" type="date" value="2027-01-17"></label><button class="secondary" id="eventRange">企画展期間</button><button class="secondary" id="recordRange">記録のある全期間</button></div>
+<div class="report-scroll"><table><thead><tr><th rowspan="2">日付</th><th colspan="3">体験人数（人）</th><th colspan="3">レース数（回）</th><th colspan="3">入賞者数（人）</th></tr><tr><th>午前</th><th>午後</th><th>合計</th><th>午前</th><th>午後</th><th>合計</th><th>午前</th><th>午後</th><th>合計</th></tr></thead><tbody id="reportRows"></tbody><tfoot id="reportTotal"></tfoot></table></div>
+<div class="report-foot"><p id="reportStatus" class="report-note" role="status"></p><button id="reportExport" class="primary">日別・期間合計 CSV出力</button><button id="export" class="secondary">人数別内訳 CSV出力</button></div>
+<p class="hint">「—」は未記録日です。休館日・実績0件との区別が必要なため、CSVでは空欄とします。期間合計には記録済みの実績のみ含めます。</p>
+</dialog>
+<dialog id="periodReminder" aria-labelledby="reminderTitle" style="max-width:460px">
+<div class="report-head"><h2 id="reminderTitle">午後の記録に切り替えますか？</h2></div>
+<p id="reminderMessage" style="margin-bottom:12px">13:45以降ですが、現在は「午前」が選択されています。</p>
+<p id="reminderCount" style="color:var(--green);font-weight:800;margin-bottom:18px"></p>
+<div style="display:grid;gap:10px">
+<button id="switchAndAdd" class="primary" style="min-height:56px">午後に切り替えて記録</button>
+<button id="cancelReminder" class="secondary" style="min-height:48px">キャンセル（記録しない）</button>
+<button id="keepPeriod" class="secondary" style="min-height:48px;font-size:13px">午前の追加記録として記録</button>
+</div>
+</dialog>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const KEY="dino-grandprix-counter-v1";
+function localParts(d=new Date()){const p=new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(d);return Object.fromEntries(p.map(x=>[x.type,x.value]));}
+function today(){let p=localParts();return p.year+"-"+p.month+"-"+p.day}
+function afternoonTime(){const p=localParts();return Number(p.hour)*60+Number(p.minute)>=13*60+45}
+function autoPeriod(){return afternoonTime()?"pm":"am"}
+function clock(){let p=localParts();return p.hour+":"+p.minute+":"+p.second}
+function load(){try{const raw=localStorage.getItem(KEY);if(!raw)return [];let data=JSON.parse(raw);if(!Array.isArray(data))throw new Error("データ形式");return data.filter(r=>r&&/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&["am","pm"].includes(r.period)&&Number.isInteger(r.people)&&r.people>=1&&r.people<=6&&typeof r.time==="string")}catch(err){storageOK=false;return []}}
+let storageOK=true, records=load(),day=today(),period=autoPeriod(),lastToday=today(),pending=null;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(records));storageOK=true}catch(err){storageOK=false}storageStatus()}
+function storageStatus(){$("storage").classList.toggle("error",!storageOK);$("storage").textContent=storageOK?"この端末に自動保存（通信不要）":"端末に保存できません。CSVを出力してください。"}
+function sums(list){return list.reduce((s,r)=>({people:s.people+r.people,races:s.races+1,prizes:s.prizes+Math.min(r.people,3)}),{people:0,races:0,prizes:0})}
+function current(){return records.filter(r=>r.date===day)}
+function label(p){return p==="am"?"午前":"午後"}
+function fmt(s){return s.people+" 人 / "+s.races+" 回 / 入賞 "+s.prizes+" 人"}
+function say(message,ok=false){$("feedback").textContent=message;$("feedback").classList.toggle("ok",ok)}
+function periodUI(){for(const p of ["am","pm"]) $(p).setAttribute("aria-pressed",String(p===period))}
+function render(){const list=current(),a=sums(list.filter(r=>r.period==="am")),p=sums(list.filter(r=>r.period==="pm")),t=sums(list);
+$("date").value=day;$("date").max=today();$("next").disabled=day>=today();
+$("summarytitle").textContent=day===today()?"本日の集計":"選択日の集計";
+const dt=new Date(day+"T12:00:00+09:00");$("datecaption").textContent=new Intl.DateTimeFormat("ja-JP",{timeZone:"Asia/Tokyo",weekday:"long"}).format(dt)+(day===today()?" ・ 本日":" ・ 過去の記録");
+$("totalpeople").textContent=t.people;$("totalraces").textContent=t.races;$("totalprizes").textContent=t.prizes;$("amquick").textContent=fmt(a);$("pmquick").textContent=fmt(p);
+$("detailRows").replaceChildren();for(let n=6;n>=1;n--){let tr=document.createElement("tr");let al=list.filter(r=>r.people===n&&r.period==="am").length,pl=list.filter(r=>r.people===n&&r.period==="pm").length;for(const val of [n+" 人",al,pl,al+pl]){let td=document.createElement("td");td.textContent=val;tr.append(td)}$("detailRows").append(tr)}
+$("history").replaceChildren();for(const r of list.slice(-5).reverse()){let li=document.createElement("li"),time=document.createElement("span"),info=document.createElement("strong");time.className="muted";time.textContent=label(r.period)+" "+r.time;info.textContent=r.people+" 人参加 ・ 入賞 "+Math.min(r.people,3)+" 人";li.append(time,info);$("history").append(li)}if(!list.length){let li=document.createElement("li");li.className="empty";li.textContent="まだ記録がありません。";$("history").append(li)}
+$("undo").disabled=!list.length;periodUI();storageStatus();if($("report").open)renderReport()}
+function tick(){const t=today();if(t!==lastToday){if(day===lastToday){day=t;period=autoPeriod();say("新しい日付の集計を開始しました。")}lastToday=t;render()}}
+function recordRace(n){records.push({date:day,period,people:n,time:clock()});save();render();say(label(period)+"："+n+"人・1レース・入賞"+Math.min(n,3)+"人を記録",true)}
+function add(n){tick();if(day!==today()&&!confirm(day+" の過去の記録に追加しますか？"))return;
+const target=autoPeriod();
+if(day===today()&&period!==target){
+  if(pending)return;
+  pending={n,date:day,target,original:period};
+  const message=(target==="pm"?"13:45以降":"13:45より前")+"ですが、現在は「"+label(period)+"」が選択されています。";
+  $("reminderTitle").textContent=label(target)+"の記録に切り替えますか？";
+  $("reminderMessage").textContent=message;
+  $("switchAndAdd").textContent=label(target)+"に切り替えて記録";
+  $("keepPeriod").textContent=label(period)+"のまま記録";
+  $("reminderCount").textContent=n+"人・1レース・入賞"+Math.min(n,3)+"人";
+  if(typeof $("periodReminder").showModal==="function"){$("periodReminder").showModal();return}
+  pending=null;
+  if(!confirm(message+" "+label(target)+"に切り替えて"+n+"人のレースを記録しますか？"))return;
+  period=target;
+}
+recordRace(n)}
+function finishReminder(choice){const item=pending;pending=null;$("periodReminder").close();if(!item||choice==="cancel"){say("記録をキャンセルしました。");return}tick();if(item.date!==day||item.date!==today()){say("日付が変わりました。人数を選び直してください。");return}period=choice==="switch"?item.target:item.original;recordRace(item.n)}
+$("switchAndAdd").onclick=()=>finishReminder("switch");
+$("cancelReminder").onclick=()=>finishReminder("cancel");
+$("keepPeriod").onclick=()=>finishReminder("keep");
+$("periodReminder").addEventListener("cancel",()=>{pending=null;say("記録をキャンセルしました。")});
+function selectDay(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>today()||!Number.isFinite(Date.parse(d)))return;day=d;period=autoPeriod();say("人数を選ぶと1レース分を記録します。");render()}
+function offset(n){let d=new Date(day+"T12:00:00+09:00");d.setUTCDate(d.getUTCDate()+n);const p=localParts(d);selectDay(p.year+"-"+p.month+"-"+p.day)}
+for(let n=6;n>=1;n--){const b=document.createElement("button");b.type="button";b.className="race";b.setAttribute("aria-label",n+"人参加の1レースを記録");const v=document.createElement("span");v.className="number";v.textContent=n;const small=document.createElement("small");small.textContent="人";v.append(small);const note=document.createElement("span");note.className="note";note.textContent="入賞 "+Math.min(n,3)+" 人";b.append(v,note);b.addEventListener("click",()=>add(n));$("buttons").append(b)}
+$("am").onclick=()=>{period="am";periodUI()};$("pm").onclick=()=>{period="pm";periodUI()};$("date").onchange=e=>{selectDay(e.target.value);render()};$("prev").onclick=()=>offset(-1);$("next").onclick=()=>offset(1);$("today").onclick=()=>selectDay(today());
+$("undo").onclick=()=>{let i=records.length-1;while(i>=0&&records[i].date!==day)i--;if(i<0)return;const r=records[i];if(day!==today()&&!confirm(day+" の直前の記録を取り消しますか？"))return;records.splice(i,1);save();render();say(label(r.period)+"："+r.people+"人・1レース・入賞"+Math.min(r.people,3)+"人を取消しました。",true)};
+function dateRange(){const start=$("reportStart").value,end=$("reportEnd").value;if(!start||!end||start>end)return [];const dates=[];let d=new Date(start+"T12:00:00+09:00");while(dates.length<3660){const p=localParts(d),str=p.year+"-"+p.month+"-"+p.day;if(str>end)break;dates.push(str);d.setUTCDate(d.getUTCDate()+1)}return dates[dates.length-1]===end?dates:[]}
+function summaries(list){const a=sums(list.filter(r=>r.period==="am")),p=sums(list.filter(r=>r.period==="pm")),t=sums(list);return [a.people,p.people,t.people,a.races,p.races,t.races,a.prizes,p.prizes,t.prizes]}
+function makeRow(parent,values,missing=false){const tr=document.createElement("tr");if(missing)tr.className="unrecorded";values.forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.append(td)});parent.append(tr)}
+function renderReport(){const dates=dateRange();$("reportRows").replaceChildren();$("reportTotal").replaceChildren();$("reportExport").disabled=$("export").disabled=!dates.length;if(!dates.length){$("reportStatus").textContent="開始日・終了日を正しく選んでください（最大3,660日）。";return}let count=0;for(const d of dates){const list=records.filter(r=>r.date===d);if(list.length)count++;makeRow($("reportRows"),[d,...(list.length?summaries(list):Array(9).fill("—"))],!list.length)}const all=records.filter(r=>r.date>=dates[0]&&r.date<=dates[dates.length-1]);makeRow($("reportTotal"),["期間合計",...summaries(all)]);$("reportStatus").textContent=dates.length+"日間 ／ 記録あり "+count+"日";}
+function downloadCsv(rows,name){const blob=new Blob(["\ufeff"+rows.map(row=>row.join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});const link=document.createElement("a"),url=URL.createObjectURL(blob);link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}
+$("reportOpen").onclick=()=>{renderReport();$("report").showModal()};$("reportClose").onclick=()=>$("report").close();$("reportStart").onchange=$("reportEnd").onchange=renderReport;
+$("eventRange").onclick=()=>{$("reportStart").value="2026-12-26";$("reportEnd").value="2027-01-17";renderReport()};
+$("recordRange").onclick=()=>{const dates=[...new Set(records.map(r=>r.date))].sort();$("reportStart").value=dates[0]||day;$("reportEnd").value=dates[dates.length-1]||day;renderReport()};
+$("reportExport").onclick=()=>{const dates=dateRange();if(!dates.length)return;const rows=[["日付","午前体験人数","午後体験人数","総体験人数","午前レース数","午後レース数","総レース数","午前入賞者数","午後入賞者数","総入賞者数","記録状況"]];for(const d of dates){const list=records.filter(r=>r.date===d);rows.push([d,...(list.length?summaries(list):Array(9).fill("")),list.length?"記録あり":"未記録"])}const all=records.filter(r=>r.date>=dates[0]&&r.date<=dates[dates.length-1]);rows.push(["期間合計",...summaries(all),"記録済実績のみ"]);downloadCsv(rows,"ディノグランプリ日別集計_"+dates[0]+"_"+dates[dates.length-1]+".csv")};
+$("export").onclick=()=>{const dates=dateRange();if(!dates.length)return;const rows=[["日付","時間帯","体験人数","レース数","入賞者数","6人レース","5人レース","4人レース","3人レース","2人レース","1人レース","記録状況"]];for(const d of dates){const list=records.filter(r=>r.date===d);for(const p of ["am","pm","total"]){const l=p==="total"?list:list.filter(r=>r.period===p),s=sums(l);rows.push([d,p==="total"?"合計":label(p),s.people,s.races,s.prizes,...[6,5,4,3,2,1].map(n=>l.filter(r=>r.people===n).length),list.length?"記録あり":"未記録"])}}downloadCsv(rows,"ディノグランプリ人数別内訳_"+dates[0]+"_"+dates[dates.length-1]+".csv")};
+window.addEventListener("storage",e=>{if(e.key===KEY){records=load();render()}});
+render();setInterval(tick,15000);
+</script>
+</body>
+</html>
