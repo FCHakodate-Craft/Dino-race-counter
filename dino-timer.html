@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#071e22">
+<title>ディノグランプリ｜次のレース</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 42%,#10383b,#05191e 80%);color:#fff;font:900 16px Arial,"Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans CJK JP",sans-serif;overflow:hidden;--lime:#c2ff51;--unit:min(1vw,1.72vh);--accent:var(--lime)}
+body.last{--accent:#ffb336}
+main{height:100vh;height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;font-size:var(--unit);white-space:nowrap}
+header{display:flex;align-items:center;justify-content:center;gap:.45em;font-size:3.2em;letter-spacing:.06em;color:var(--lime);width:100%;line-height:1.35}
+header:before,header:after{content:"";height:1em;width:23%;background:conic-gradient(#94dccd55 25%,transparent 0 50%,#94dccd55 0 75%,transparent 0) 0 0/.67em .67em;mask-image:linear-gradient(90deg,transparent,#000);-webkit-mask-image:linear-gradient(90deg,transparent,#000);margin:0 .5em}
+header:after{transform:scaleX(-1)}
+header svg{width:1.55em;fill:currentColor}
+h1{font-size:6.1em;margin:0;letter-spacing:.055em;line-height:1.25}
+#clock{display:flex;align-items:flex-end;gap:1.55em}
+#clock svg{width:15em;height:23em;fill:currentColor}
+#clock span{font-size:6.8em;line-height:1.2;color:var(--accent)}
+#clock span:first-of-type{margin-right:.32em}
+.last #clock{color:var(--accent)}
+#track{width:85em;height:.85em;background:#ffffff24;border-radius:1em;overflow:hidden}
+#bar{background:var(--accent);height:100%;transform-origin:left}
+footer{display:flex;align-items:center;gap:.42em;font-size:3.9em;line-height:1.2}
+footer svg{width:1.1em;fill:var(--lime)}
+time{font-size:1.38em;letter-spacing:.025em;font-variant-numeric:tabular-nums;color:var(--lime)}
+nav{position:fixed;bottom:10px;right:12px;display:flex;gap:8px;transition:opacity .2s}
+button{background:#14393f;color:white;font:bold 15px sans-serif;border:1px solid #71918e;border-radius:9px;padding:12px 15px;cursor:pointer}
+.hide nav:not(:focus-visible){opacity:0;pointer-events:none}
+.hide{cursor:none}
+[hidden]{display:none!important}
+#notice{color:var(--accent);font-size:12em;line-height:1.6}
+@media(max-aspect-ratio:1/1){
+header{font-size:5em}header:before,header:after{width:10%}h1{font-size:8em}
+main{justify-content:center;gap:10em}footer{font-size:5.5em}
+}
+@supports(height:1dvh){body{--unit:min(1vw,1.72dvh)}}
+
+#notice{font-size:9em;line-height:1.3}
+#schedule{font-size:2.65em;color:#cff0ea;line-height:1.4;word-spacing:.3em}
+#sub{font-size:4.5em;line-height:1.4}
+#heading{font-size:5.6em}
+@media(max-aspect-ratio:1/1){#schedule{font-size:3.5em}#heading{font-size:7em}main{gap:7em}}
+</style>
+<main>
+<header><svg viewBox="0 0 48 36" aria-hidden="true"><path fill-rule="evenodd" d="M0 9h3v6h4v4h6v-3h5v-4h5V3h3V0h18v3h3v10H33v3h10v3H31v3h5v5h-3v-2h-3v3h-4v5h4v3h-8v-7h-5v4h3v3h-7v-8H9v-3H5v-4H2v-4H0zM29 4v4h4V4z"/></svg>ディノグランプリ</header>
+<h1 id="heading">次のレースまで あと</h1>
+<div id="clock" role="timer"></div>
+<div id="notice" hidden></div>
+<div id="track"><div id="bar"></div></div>
+<footer id="foot"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M3 2h3v32H3zM8 3h6v6H8zm12 0h6v6h-6zm-6 6h6v6h-6zm12 0h6v6h-6zM8 15h6v6H8zm12 0h6v6h-6z"/></svg><time id="start"></time>スタート</footer>
+<div id="sub" hidden></div>
+<div id="schedule">午前の部 10:40〜12:50　／　午後の部 14:10〜16:20</div>
+</main>
+<nav><button id="pause">休憩にする</button><button id="full">全画面</button></nav>
+<script>
+const el=id=>document.getElementById(id), pad=n=>String(n).padStart(2,'0');
+const paths=[
+'M18 0H132L150 18V212L132 230H18L0 212V18ZM40 38V192H110V38Z',
+'M15 33L67 0H108V192H146V230H10V192H67V48L15 80Z',
+'M0 18L18 0H132L150 18V116L132 134H40V192H150V230H0V114L18 96H110V38H40V65H0Z',
+'M0 18L18 0H132L150 18V98L133 115L150 132V212L132 230H18L0 212V165H40V192H110V134H45V96H110V38H40V65H0Z',
+'M0 0H40V128H96V0H136V128H150V166H136V230H96V166H0Z',
+'M0 0H150V38H40V96H132L150 114V212L132 230H18L0 212V165H40V192H110V134H0Z',
+'M18 0H132L150 18V64H110V38H40V96H132L150 114V212L132 230H18L0 212V18ZM40 134V192H110V134Z',
+'M0 0H150V42L72 230H27L107 38H0Z',
+'M18 0H132L150 18V98L133 115L150 132V212L132 230H18L0 212V132L17 115L0 98V18ZM40 38V96H110V38ZM40 134V192H110V134Z',
+'M18 0H132L150 18V212L132 230H18L0 212V166H40V192H110V134H18L0 116V18ZM40 38V96H110V38Z'];
+const digit='<svg aria-hidden="true" viewBox="0 0 150 230"><path fill-rule="evenodd"/></svg>';
+el('clock').innerHTML=digit+digit+'<span>分</span>'+digit+digit+'<span>秒</span>';
+const digits=document.querySelectorAll('#clock path');
+
+// 日本時間。各部の最終レース開始から終了案内までの秒数
+const FINAL_SECONDS=60;
+const sessions=[
+ {name:'午前の部',first:10*3600+40*60,last:12*3600+50*60},
+ {name:'午後の部',first:14*3600+10*60,last:16*3600+20*60}
+];
+const hhmm=t=>pad(Math.floor(t/3600))+':'+pad(Math.floor(t/60)%60);
+let prev='',timer,held='';
+function readClock(){return Math.floor(Date.now()/1000)+9*3600}
+function phase(t){
+ const part=sessions.find(p=>t>=p.first-600&&t<p.last+FINAL_SECONDS);
+ if(!part){
+  if(t<sessions[0].first-600)return {title:'午前の部',msg:'10:40 スタート',sub:'最終レースは 12:50 です'};
+  if(t<sessions[1].first-600)return {title:'午前の部は終了しました',msg:'午後は 14:10 から',sub:'午後の最終レースは 16:20 です'};
+  return {title:'ディノグランプリ',msg:'本日は終了しました',sub:'ご参加ありがとうございました！'};
+ }
+ const age=(t-part.first+600)%600;
+ const last=t>=part.last;
+ if(t>=part.first&&(age<5||last)){
+  return {part,title:part.name+(last?' 最終レース':' レース'),msg:age<5?'スタート！':'レース中です',sub:hhmm(t-age)+' スタート'};
+ }
+ const next=t+600-age;
+ return {part,next,left:next-t,title:next===part.last?'最終レースまで あと':next===part.first?'最初のレースまで あと':'次のレースまで あと'};
+}
+function draw(){
+ const now=readClock(),t=now%86400;
+ const state=phase(t),slot=state.part?Math.floor(now/86400)+'-'+state.part.name:'';
+ if(held!==slot)held='';
+ const key=now+'-'+held;
+ if(key===prev)return;
+ prev=key;
+ const countdown=!!state.left&&!held;
+ document.body.classList.toggle('last',countdown&&state.left<=60);
+ el('clock').hidden=el('track').hidden=el('foot').hidden=!countdown;
+ el('notice').hidden=el('sub').hidden=countdown;
+ el('heading').textContent=held?'ただいま':state.title;
+ el('notice').textContent=held?'休憩中です':state.msg||'';
+ el('sub').textContent=held?'再開までお待ちください':state.sub||'';
+ el('pause').hidden=!slot;
+ el('pause').textContent=held?'表示を再開':'休憩にする';
+ el('schedule').textContent=state.part?state.part.name+'　初回 '+hhmm(state.part.first)+'　最終 '+hhmm(state.part.last):'午前の部 10:40〜12:50　／　午後の部 14:10〜16:20';
+ if(!countdown)return;
+ const m=Math.floor(state.left/60),s=state.left%60,code=pad(m)+pad(s);
+ digits.forEach((p,i)=>p.setAttribute('d',paths[code[i]]));
+ el('clock').setAttribute('aria-label',m+'分'+s+'秒');
+ el('bar').style.transform='scaleX('+state.left/600+')';
+ el('start').textContent=hhmm(state.next);
+}
+el('pause').onclick=()=>{
+ const now=readClock(),part=phase(now%86400).part;
+ held=held||!part?'':Math.floor(now/86400)+'-'+part.name;
+ draw();
+};
+function show(){document.body.classList.remove('hide');clearTimeout(timer);timer=setTimeout(()=>document.body.classList.add('hide'),3500)}
+for(const event of ['pointermove','pointerdown','keydown','focusin'])document.addEventListener(event,show);
+const root=document.documentElement;
+el('full').onclick=async()=>{
+ try{
+ if(document.fullscreenElement)await document.exitFullscreen();
+ else if(document.webkitFullscreenElement)document.webkitExitFullscreen();
+ else if(root.requestFullscreen)await root.requestFullscreen();
+ else if(root.webkitRequestFullscreen)root.webkitRequestFullscreen();
+ else throw Error();
+ }catch{alert('PCではF11、iPadではSafariの共有から「ホーム画面に追加」をお試しください。')}
+};
+for(const event of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(event,()=>{el('full').textContent=document.fullscreenElement||document.webkitFullscreenElement?'全画面を終了':'全画面';show()});
+let lock;
+async function awake(){if(!document.hidden&&(!lock||lock.released)){try{lock=await navigator.wakeLock.request('screen')}catch{}}}
+document.addEventListener('visibilitychange',()=>{draw();awake()});
+window.addEventListener('pageshow',draw);
+draw();show();awake();setInterval(draw,150);
+</script></html>
